@@ -1,25 +1,29 @@
-
 import type { ScrollContainers, ScrollContainer } from '@/types/scrollContainer'
 
 export default function useHideOnScroll() {
-    let scrollContainers: ScrollContainers = []
+    // Scroll listeners are kept per tooltip, so hiding one tooltip never removes another tooltip's listeners
+    const scrollContainers: Record<string, ScrollContainers> = {}
 
-    const handleHideOnScroll = (anchorElement: HTMLElement, hideOverlay: () => void) => {
-        getScrollContainers(anchorElement)
+    const handleHideOnScroll = (tooltipUuid: string, anchorElement: HTMLElement, hideOverlay: () => void) => {
+        // Drop listeners from an earlier show of the same tooltip, so they are never registered twice
+        removeHideOnScrollListeners(tooltipUuid)
 
-        for (const scrollContainer of scrollContainers) {
+        scrollContainers[tooltipUuid] = getScrollContainers(anchorElement)
+
+        for (const scrollContainer of scrollContainers[tooltipUuid]) {
             scrollContainer.element.addEventListener(
-                'scroll', 
+                'scroll',
                 () => {
                     hideOverlay()
-                    removeHideOnScrollListeners()
-                }, 
+                    removeHideOnScrollListeners(tooltipUuid)
+                },
                 { signal: scrollContainer.eventController.signal }
             )
         }
     }
 
     const getScrollContainers = (anchorElement: HTMLElement) => {
+        const containers: ScrollContainers = []
         let currentElement: HTMLElement | null = anchorElement
 
         while (currentElement !== null && currentElement.tagName !== 'HTML') {
@@ -32,7 +36,7 @@ export default function useHideOnScroll() {
                         eventController: new AbortController()
                     }
 
-                    scrollContainers.push(scrollContainer)
+                    containers.push(scrollContainer)
                 }
             }
 
@@ -45,16 +49,18 @@ export default function useHideOnScroll() {
             eventController: new AbortController()
         }
 
-        scrollContainers.push(scrollContainer)
+        containers.push(scrollContainer)
+
+        return containers
     }
 
-    const removeHideOnScrollListeners = () => {
-        for (const scrollContainer of scrollContainers) {
+    const removeHideOnScrollListeners = (tooltipUuid: string) => {
+        for (const scrollContainer of scrollContainers[tooltipUuid] ?? []) {
             scrollContainer.eventController.abort()
         }
 
-        scrollContainers = []
+        delete scrollContainers[tooltipUuid]
     }
-    
+
     return { handleHideOnScroll, removeHideOnScrollListeners }
 }

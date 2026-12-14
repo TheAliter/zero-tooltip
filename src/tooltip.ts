@@ -321,7 +321,7 @@ async function onMouseEnter(
     const didMountTooltip = mountTooltipElement(anchorElement, tooltipConfig, tooltipElement)
 
     if (didMountTooltip) {
-        handleHideOnScroll(anchorElement, () => hideTooltip(uuid))
+        handleHideOnScroll(uuid, anchorElement, () => hideTooltip(uuid))
         handleHideOnResize(uuid, anchorElement, () => hideTooltip(uuid))
     }
 }
@@ -714,7 +714,7 @@ function hideTooltip(uuid: string) {
     const tooltipElement = tooltips[uuid]?.tooltipElement
 
     resetResizeReferences(uuid)
-    removeHideOnScrollListeners()
+    removeHideOnScrollListeners(uuid)
 
     // Remove Arrow element from Tooltip, because it needs to be rebuilt every time Tooltip is showed again
     tooltipElement.querySelector(`.${arrowElementClass}`)?.remove()
