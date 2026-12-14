@@ -100,7 +100,7 @@
             Open Overlay panel
         </button>
 
-        <OverlayPanel ref="overlayPanelElement">
+        <Popover ref="overlayPanelElement">
             <button 
                 style="padding: 10px; background: greenyellow;" 
                 v-tooltip="{
@@ -122,7 +122,7 @@
 
                 Always show
             </button>
-        </OverlayPanel>
+        </Popover>
 
         <div style="margin-top: 60px;">
             <h2 style="margin-block: 0;">Test hide/show delay </h2>
@@ -278,7 +278,7 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from "vue";
-    import OverlayPanel from 'primevue/overlaypanel';
+    import Popover from 'primevue/popover';
 
     const showAlwaysOnBlock = ref(true);
     const alwaysOnIntervalShowTooltip = ref(false)

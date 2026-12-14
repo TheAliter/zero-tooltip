@@ -7,19 +7,20 @@ import dts from 'vite-plugin-dts'
 export default defineConfig({
     resolve: {
         alias: {
-            "@": path.resolve(__dirname, "./src"),
+            "@": path.resolve(import.meta.dirname, "./src"),
         },
     },
 
-    plugins: [vue(), dts({ rollupTypes: true })],
-    
+    plugins: [vue(), dts({ bundleTypes: true })],
+
     build: {
         lib: {
-            entry: path.resolve(__dirname, 'src/index.ts'),
+            entry: path.resolve(import.meta.dirname, 'src/index.ts'),
             name: 'ZeroTooltip',
-            fileName: 'zero-tooltip'
+            fileName: 'zero-tooltip',
+            cssFileName: 'style',
         },
-        rollupOptions: {
+        rolldownOptions: {
             external: ["vue"],
             output: {
                 globals: {
